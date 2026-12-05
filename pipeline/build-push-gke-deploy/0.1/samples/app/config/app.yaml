@@ -18,7 +18,7 @@ spec:
       - name: gke-deploy-tekton-demo
         image: gcr.io/@IMAGE_REGISTRY_PROJECT@/gke-deploy-tekton-demo
 ---
-apiVersion: autoscaling/v2beta1
+apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
   name: gke-deploy-tekton-demo-hpa
@@ -35,7 +35,9 @@ spec:
   - type: Resource
     resource:
       name: cpu
-      targetAverageUtilization: 80
+      target:
+        type: Utilization
+        averageUtilization: 80
 ---
 apiVersion: v1
 kind: Service
@@ -51,3 +53,4 @@ spec:
     port: 80
     targetPort: 80
   type: LoadBalancer
+  ipFamilyPolicy: PreferDualStack
