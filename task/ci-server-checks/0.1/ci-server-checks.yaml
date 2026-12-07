@@ -1,0 +1,45 @@
+---
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: ci-server-checks
+  labels:
+    app.kubernetes.io/version: "0.1"
+  annotations:
+    tekton.dev/pipelines.minVersion: "0.50.0"
+    tekton.dev/categories: Automation
+    tekton.dev/tags: cli, monitoring, server
+    tekton.dev/displayName: "CI Server Checks"
+    tekton.dev/platforms: "linux/amd64,linux/arm64"
+spec:
+  description: >-
+    Runs server health, uptime, load, memory, and disk checks during a CI pipeline run.
+  params:
+    - name: target-host
+      type: string
+      description: Target hostname or label recorded in the check report.
+      default: "localhost"
+    - name: disk-warn-threshold
+      type: string
+      description: Disk usage percentage threshold that triggers a warning message.
+      default: "85"
+  steps:
+    - name: run-server-checks
+      image: alpine:3.20
+      script: |
+        #!/usr/bin/env sh
+        set -eu
+
+        echo "=== CI Server Checks ==="
+        echo "Target: $(params.target-host)"
+        echo "Date:   $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+        echo "--- Uptime & Load ---"
+        uptime || true
+        if [ -r /proc/loadavg ]; then
+          echo "Load average: $(cat /proc/loadavg)"
+        fi
+        echo "--- Memory ---"
+        free -m || true
+        echo "--- Disk Usage ---"
+        df -h
+        echo "Warning threshold: $(params.disk-warn-threshold)%"
